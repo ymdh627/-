@@ -137,8 +137,22 @@ def test_dense_slide_shrinks_but_not_below_minimum(tmp_path):
         assert sz >= (30 if sh.name == "LYRIC_KO" else 22)
 
 
+def test_join_lines_balances_into_two():
+    assert ms.join_lines("가나다\n라마\n바사아자\n차", 2) == "가나다 라마\n바사아자 차"
+    assert ms.join_lines("one\ntwo", 2) == "one\ntwo"
+
+
+def test_four_short_lines_become_two_long_lines(tmp_path):
+    four = {"en": "Holy\nHoly\nHoly is\nthe Lord", "ko": "거룩\n거룩\n거룩하신\n주님", "zh": "圣哉\n圣哉\n圣哉\n我主"}
+    rep = ms.run(write_song(tmp_path, [four]), tmp_path / "o", preview=False)
+    assert rep.ok, rep.failures
+    ko = next(sh for sh in Presentation(str(rep.pptx)).slides[0].shapes if sh.name == "LYRIC_KO")
+    assert ko.text_frame.text == "거룩 거룩\n거룩하신 주님"
+
+
 def test_too_long_paragraph_is_reported_not_split(tmp_path):
-    huge = {"en": "line one\nline two\nline three", "ko": "하나\n둘\n셋", "zh": "一\n二\n三"}
+    long_ko = "주님의 크신 사랑 안에서 우리는 날마다 새로운 노래로 주를 찬양하며 살아가리라 " * 3
+    huge = {"en": "line one", "ko": long_ko.strip() + "\n" + long_ko.strip(), "zh": "一"}
     rep = ms.run(write_song(tmp_path, [huge]), tmp_path / "o", preview=False)
     assert not rep.ok
     assert any("슬라이드 1" in f and "단락을 나눌지" in f for f in rep.failures)

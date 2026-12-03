@@ -24,6 +24,10 @@ line_spacing: 1.1           # 줄 간격(배수)
 line_height_em: 1.2
 text_color: "FFFFFF"
 
+# 가사 줄이 max_lines보다 많으면 이웃한 줄을 이어 붙여 max_lines줄(기본 2줄)로 길게 만든다.
+# 예) 한글 4줄 → 1+2줄, 3+4줄을 한 줄씩. false면 줄을 그대로 두고 넘치면 경고.
+join_lines: true
+
 # ── 기준 상자 ─────────────────────────────────────────────
 # 텍스트가 상자 안에 들어가면 이 좌표 그대로 쓴다.
 # 두 줄이라 넘치면 상자가 정렬 방향으로 늘어난다(영어는 위로, 한글은 위아래로, 중국어는 아래로).
@@ -41,7 +45,7 @@ boxes:
     min_size: 22
     lang: "en-US"
     max_lines: 2
-    chars_per_line: 45      # 권장 글자 수(넘으면 경고만)
+    chars_per_line: 70      # 한 줄 권장 글자 수(넘으면 경고만) — 두 줄을 길게 쓰는 기준
   ko:
     x: 0.67
     y: 1.50
@@ -54,7 +58,7 @@ boxes:
     min_size: 30
     lang: "ko-KR"
     max_lines: 2
-    chars_per_line: 18
+    chars_per_line: 26
   zh:
     x: 0.67
     y: 2.85
@@ -67,7 +71,7 @@ boxes:
     min_size: 22
     lang: "zh-CN"
     max_lines: 2
-    chars_per_line: 16
+    chars_per_line: 30
 
 # 상단 부가 요소(설정에서 켰을 때만 사용). 모두 화면 맨 위에 둔다.
 extras:

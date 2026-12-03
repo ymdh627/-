@@ -226,7 +226,26 @@ def clean_text(value) -> str:
     return "\n".join(ln for ln in lines if ln)
 
 
-def load_song(path: Path, settings: dict) -> Song:
+def join_lines(text: str, max_lines: int) -> str:
+    """줄이 max_lines보다 많으면 이웃한 줄끼리 이어 붙여 max_lines줄로 만든다(줄 길이가 고르게)."""
+    lines = text.split("\n") if text else []
+    if len(lines) <= max_lines:
+        return text
+    weight = lambda ls: sum(len(x) for x in ls) + len(ls) - 1
+
+    def best(ls, k):
+        if k == 1:
+            return weight(ls), [ls]
+        cands = []
+        for i in range(1, len(ls) - k + 2):
+            w, rest = best(ls[i:], k - 1)
+            cands.append((max(weight(ls[:i]), w), [ls[:i]] + rest))
+        return min(cands, key=lambda c: c[0])
+
+    return "\n".join(" ".join(g) for g in best(lines, max_lines)[1])
+
+
+def load_song(path: Path, settings: dict, layout: dict | None = None) -> Song:
     data = load_yaml(path)
     if not data.get("title"):
         raise InputError("title이 없습니다.")
@@ -241,6 +260,8 @@ def load_song(path: Path, settings: dict) -> Song:
         item = item or {}
         rep = item.get("repeat_of")
         texts = {l: clean_text(item.get(l)) for l in LANGS}
+        if layout and layout.get("join_lines", True):   # 줄이 많으면 두 줄로 길게 이어 붙임
+            texts = {l: join_lines(t, int(layout["boxes"][l].get("max_lines", 2))) for l, t in texts.items()}
         if rep is not None:
             if not isinstance(rep, int) or not (1 <= rep < i):
                 raise InputError(f"슬라이드 {i}: repeat_of는 앞선 슬라이드 번호여야 합니다 (현재 {rep!r}).")
@@ -993,7 +1014,7 @@ def run(song_paths, out_dir: Path | None = None, preview: bool | None = None,
     rep = Report()
     if isinstance(song_paths, (str, Path)):
         song_paths = [song_paths]
-    songs = [load_song(Path(sp), settings) for sp in song_paths]
+    songs = [load_song(Path(sp), settings, layout) for sp in song_paths]
     m = Measurer()
     out_dir = Path(out_dir) if out_dir else ROOT / settings.get("output_dir", "output")
     stem = safe_filename(name or songs[0].title)
