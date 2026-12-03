@@ -478,7 +478,9 @@ def fit_slide(texts: dict, layout: dict, m: Measurer, top_limit_in: float | None
         ko.y = ko_center - ko.h / 2
         boxes["en"].y = ko.y - gap_en - boxes["en"].h
         boxes["zh"].y = ko.bottom + gap_zh
-        shift = max(0.0, boxes["zh"].bottom - limit)
+        shift = max(0.0, boxes["zh"].bottom - limit)            # 금지 구역에 닿으면 위로
+        if boxes["en"].y - shift < top_limit:                      # 위로 넘치면 아래 여유만큼 내림
+            shift = max(boxes["en"].y - top_limit, boxes["zh"].bottom - limit)
         for b in boxes.values():
             b.y -= shift
         top = boxes["en"].y
@@ -713,10 +715,11 @@ def build_manuscript(song: Song, layout: dict) -> str:
         out.append("")
     b = layout["boxes"]
     pct = round(float(layout.get("block_center_ratio", 0.3)) * 100)
+    free = round((1 - float(layout.get("no_text_below_ratio", 0.5))) * 100)
     out += ["디자인 적용 요약",
             f"1) 배경: 전체 검정(#{layout['slide'].get('background', '000000')}), 16:9",
             f"2) 폰트·위치: 영어 {b['en']['size']}pt / 한글 {b['ko']['size']}pt Bold / 중국어 {b['zh']['size']}pt "
-            f"(Noto Sans KR·SC), 텍스트 블록을 화면 상단 {pct}% 지점에 배치해 하단 절반을 비움",
+            f"(Noto Sans KR·SC), 텍스트 블록을 화면 상단 {pct}% 지점에 배치해 하단 {free}%를 비움",
             "3) 분할: 사용자가 나눈 단락 = 슬라이드 1장, 후렴은 반복 배치"]
     return "\n".join(out) + "\n"
 
@@ -791,6 +794,8 @@ def check_plans(plans: list[RenderPlan], layout: dict, rep: Report, prefix: str 
         changes = []
         if p.placement.shifted_in > 0.001:
             changes.append(f"블록 {p.placement.shifted_in:.2f}in 위로")
+        elif p.placement.shifted_in < -0.001:
+            changes.append(f"블록 {-p.placement.shifted_in:.2f}in 아래로")
         if p.placement.shrunk:
             sizes = "/".join(f"{p.placement.boxes[l].size:g}" for l in LANGS)
             changes.append(f"글자 크기 조정 영·한·중 {sizes}pt")
@@ -954,7 +959,7 @@ def render_previews(pptx: Path, out_dir: Path, stem: str, layout: dict, settings
             gray = img.convert("L")
             cut = int(img.height * ratio)
             if gray.crop((0, cut, img.width, img.height)).getextrema()[1] > 40:
-                rep.failures.append(f"미리보기 {i}쪽: 화면 하단 {ratio:.0%} 구역에 글자가 그려짐")
+                rep.failures.append(f"미리보기 {i}쪽: 화면 하단 {1 - ratio:.0%} 구역에 글자가 그려짐")
             bbox = gray.point(lambda v: 255 if v > 40 else 0).getbbox()
             if bbox:
                 lowest = max(lowest, bbox[3] / img.height)
@@ -963,7 +968,7 @@ def render_previews(pptx: Path, out_dir: Path, stem: str, layout: dict, settings
             d = ImageDraw.Draw(over)
             d.rectangle((0, cut, img.width, img.height), fill=(255, 0, 0, 85))
             d.line((0, cut, img.width, cut), fill=(255, 60, 60, 255), width=max(2, width_px // 400))
-            label = f"싱어 가림 구역 (화면 하단 {ratio:.0%})"
+            label = f"싱어 가림 구역 (화면 하단 {1 - ratio:.0%})"
             d.text((img.width // 2, cut + (img.height - cut) // 2), label, fill=(255, 255, 255, 230),
                    font=label_font, anchor="mm")
             d.text((width_px // 80, img.height - width_px // 80), f"{stem} — {i}/{len(doc)}",

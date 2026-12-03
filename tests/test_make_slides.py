@@ -54,10 +54,10 @@ def test_sample_song_passes_all_checks(tmp_path):
     assert len(prs.slides) == 4  # 3단락 + 후렴 반복 1
 
 
-def test_every_slide_has_three_lines_above_half_and_black(tmp_path):
+def test_every_slide_has_three_lines_above_limit_and_black(tmp_path):
     rep = ms.run(SAMPLE, tmp_path, preview=False)
     prs = Presentation(str(rep.pptx))
-    half = prs.slide_height * 0.5
+    half = prs.slide_height * ms.load_yaml(ROOT / "layout.yaml")["no_text_below_ratio"]
     for slide in prs.slides:
         names = {sh.name: sh for sh in slide.shapes}
         for n in ("LYRIC_EN", "LYRIC_KO", "LYRIC_ZH"):
@@ -174,7 +174,7 @@ def test_block_center_ratio_moves_block(tmp_path):
 # ── 미리보기(§8.2) — LibreOffice가 있을 때만 ────────────────
 
 @pytest.mark.skipif(not ms.find_soffice(), reason="LibreOffice 없음")
-def test_preview_png_has_no_ink_below_half(tmp_path):
+def test_preview_png_has_no_ink_in_blocked_zone(tmp_path):
     pytest.importorskip("pymupdf")
     rep = ms.run(SAMPLE, tmp_path, preview=True)
     assert rep.ok, rep.failures
