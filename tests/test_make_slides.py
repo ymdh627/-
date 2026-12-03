@@ -208,3 +208,8 @@ def test_preview_png_has_no_ink_in_blocked_zone(tmp_path):
     assert rep.ok, rep.failures
     assert len(rep.previews) == 4
     assert all(p.exists() for p in rep.previews)
+
+
+def test_shared_simplified_traditional_chars_not_flagged(tmp_path):
+    rep = ms.run(write_song(tmp_path, [ONE | {"zh": "连我的软弱也成为夸口"}]), tmp_path / "o", preview=False)
+    assert not any("번체자" in f for f in rep.failures), rep.failures

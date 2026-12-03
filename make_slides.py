@@ -48,7 +48,7 @@ HANGUL = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]")
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
 LATIN = re.compile(r"[A-Za-z]")
 # 찬양 가사에 자주 나오는 번체 전용 글자(간체 검사용)
-TRADITIONAL = set("們這為愛與來讓獻從歸頌讚聖靈稱實眾國門開說話時們個樣將遠請謝榮權寶貴憐賜醫療氣軟弱誰處應變認識獨領導願順隨盡無邊環")
+TRADITIONAL = set("們這為愛與來讓獻從歸頌讚聖靈稱實眾國門開說話時們個樣將遠請謝榮權寶貴憐賜醫療氣軟誰處應變認識獨領導願順隨盡無邊環")
 
 
 class InputError(Exception):
