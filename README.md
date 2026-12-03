@@ -56,7 +56,7 @@ title: "번안 제목"
 original_title: "Original Title"   # 영어 원곡일 때
 original_language: "en"            # en | ko
 divine_name_zh: null               # 비우면 settings.yaml (神)
-second_person_zh: null             # 비우면 settings.yaml (祢)
+second_person_zh: null             # 비우면 settings.yaml (你)
 credits: {authors: null, copyright: null, ccli_song_number: null}
 slides:
   - en: |-
@@ -74,6 +74,13 @@ slides:
 
 - 한 항목 = 슬라이드 한 장. 줄바꿈은 YAML에 적은 그대로 화면에 나옵니다.
 - 반복 슬라이드에 가사를 적으면 원본과 **글자 하나까지** 같아야 합니다(다르면 오류).
+
+### 번역 원칙 (교회 결정: 한글 중심)
+
+- **한글 가사가 기준**입니다. 영어·중국어 줄은 같은 화면의 한글 줄 뜻을 따라갑니다.
+- 영어 원곡이라도 원래 영어 가사가 한글 줄과 뜻이 맞으면 원래 가사를 쓰고, 맞지 않으면 한글에 맞춰 옮깁니다.
+  `original_title`에는 원제를 그대로 적어 원고와 CCLI 표기에만 씁니다.
+- 중국어는 간체자, 하나님 = 神, 하나님을 부르는 2인칭 = 你.
 
 ## 배치 규칙과 위치 조정 (`layout.yaml`)
 
