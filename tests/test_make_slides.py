@@ -142,6 +142,20 @@ def test_join_lines_balances_into_two():
     assert ms.join_lines("one\ntwo", 2) == "one\ntwo"
 
 
+def test_wrap_breaks_near_middle_not_leaving_one_word():
+    words = "모든 싸움 이기고 근심 걱정 벗은후 올라가 올라가 독수리 같이"
+    out = ms.wrap_line(words, "ko", 600, lambda t: len(t) * 25)
+    assert len(out) == 2 and len(out[1].split()) > 1
+    assert abs(len(out[0]) - len(out[1])) <= 6
+
+
+def test_paren_before_korean_counts_extra_space():
+    m = ms.Measurer()
+    a = m.width_pt("거룩하신 (거룩하신)", "Noto Sans KR", True, 35)
+    b = m.width_pt("거룩하신 거룩하신", "Noto Sans KR", True, 35)
+    assert a - b > 0.7 * 35
+
+
 def test_four_short_lines_become_two_long_lines(tmp_path):
     four = {"en": "Holy\nHoly\nHoly is\nthe Lord", "ko": "거룩\n거룩\n거룩하신\n주님", "zh": "圣哉\n圣哉\n圣哉\n我主"}
     rep = ms.run(write_song(tmp_path, [four]), tmp_path / "o", preview=False)

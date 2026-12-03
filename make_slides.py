@@ -43,6 +43,7 @@ ANCHORS = {"top": MSO_ANCHOR.TOP, "middle": MSO_ANCHOR.MIDDLE, "bottom": MSO_ANC
 DESIGN_CENTER_RATIO = 0.30  # layout.yaml boxes 기본 좌표가 맞춰진 block_center_ratio
 TOL_IN = 0.005
 
+OPEN_BEFORE_CJK = re.compile(r"[(\[{][\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3400-\u9FFF]")
 HANGUL = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]")
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
 LATIN = re.compile(r"[A-Za-z]")
@@ -167,8 +168,10 @@ class Measurer:
 
     def width_pt(self, text: str, family: str, bold: bool, size_pt: float) -> float:
         font = self._load(family, bold)
+        # 여는 괄호 바로 뒤에 한글·한자가 오면 렌더러가 약 0.7em 띄운다: "(거룩하신" → "( 거룩하신"
+        extra = 0.75 * size_pt * len(OPEN_BEFORE_CJK.findall(text))
         if font is not None:
-            return font.getlength(text) * size_pt / self.REF_PX
+            return font.getlength(text) * size_pt / self.REF_PX + extra
         w = 0.0
         for ch in text:
             if HAN.match(ch) or HANGUL.match(ch):
@@ -177,7 +180,7 @@ class Measurer:
                 w += 0.26
             else:
                 w += 0.58 if bold else 0.55
-        return w * size_pt
+        return w * size_pt + extra
 
 
 def wrap_line(line: str, lang: str, width_pt: float, measure) -> list[str]:
@@ -195,6 +198,15 @@ def wrap_line(line: str, lang: str, width_pt: float, measure) -> list[str]:
             cur = cand
     if cur.strip():
         out.append(cur.rstrip())
+    if len(out) == 2:   # 두 줄로 넘어가면 한 단어만 남지 않게 가운데 근처에서 나눈다
+        best = None
+        for i in range(1, len(tokens)):
+            a, b = "".join(tokens[:i]).rstrip(), "".join(tokens[i:]).strip()
+            wa, wb = measure(a), measure(b)
+            if a and b and wa <= width_pt and wb <= width_pt and (best is None or max(wa, wb) < best[0]):
+                best = (max(wa, wb), [a, b])
+        if best:
+            out = best[1]
     return out
 
 
@@ -696,6 +708,7 @@ def build_song_slides(new_slide, song, plans, layout, settings, base, color, spa
                 continue
             b, cfg = plan.placement.boxes[l], base[l]
             name = SHAPE_NAME[l] if plan.kind == "lyric" else f"TITLE_{l.upper()}"
+            text = "\n".join(b.lines) or text   # 계산한 줄바꿈을 그대로 넣어 PowerPoint가 다르게 감싸지 않게 한다
             add_text(slide, name, b.x, b.y, b.w, b.h, text, cfg["font"], b.size, bool(cfg.get("bold")),
                      cfg["lang"], color, cfg.get("anchor", "top"), line_spacing=spacing)
         if plan.kind == "lyric":
@@ -976,6 +989,28 @@ def render_previews(pptx: Path, out_dir: Path, stem: str, layout: dict, settings
             pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
             img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
             img = img.crop((0, 0, img.width, min(img.height, int(page.rect.height * zoom))))  # 반올림으로 생긴 가장자리 줄 제거
+            # 자동 확인: 렌더링된 줄 수와 언어 사이 겹침
+            rendered = []
+            for blk in page.get_text("dict")["blocks"]:
+                for ln in blk.get("lines", []):
+                    t = "".join(sp["text"] for sp in ln["spans"]).strip()
+                    lang = detect_lang(t)
+                    if lang:
+                        # 줄 상자는 글꼴 줄 높이(1.45em)라 이웃 줄과 겹쳐 보이므로, 기준선에서 실제 글자 높이만 잡는다
+                        size = max(sp["size"] for sp in ln["spans"])
+                        base = max(sp["origin"][1] for sp in ln["spans"])
+                        x0, _, x1, _ = ln["bbox"]
+                        rendered.append((lang, fitz.Rect(x0, base - 0.85 * size, x1, base + 0.15 * size), t))
+            for l in LANGS:
+                n = sum(1 for r in rendered if r[0] == l)
+                mx = int(layout["boxes"][l].get("max_lines", 2))
+                if n > mx:
+                    rep.failures.append(f"미리보기 {i}쪽: {LANG_LABEL[l]} {n}줄로 줄바꿈됨 (최대 {mx}줄)")
+            for a in range(len(rendered)):
+                for b in range(a + 1, len(rendered)):
+                    ra, rb = rendered[a], rendered[b]
+                    if ra[0] != rb[0] and (ra[1] & rb[1]).height > 1.0 and (ra[1] & rb[1]).width > 1.0:
+                        rep.failures.append(f"미리보기 {i}쪽: {LANG_LABEL[ra[0]]}·{LANG_LABEL[rb[0]]} 글자가 겹침")
             # 자동 확인: 금지 구역에 밝은 픽셀(글자)이 있는가
             gray = img.convert("L")
             cut = int(img.height * ratio)

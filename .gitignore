@@ -20,3 +20,10 @@ __pycache__/
 .pytest_cache/
 fonts/
 output/preview/
+
+# 저장소가 공개 상태라 곡 가사는 올리지 않는다 (예시 곡만 예외)
+songs/*
+!songs/예시_테스트.yaml
+output/*
+!output/예시 테스트.pptx
+!output/예시 테스트_원고.txt
