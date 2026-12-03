@@ -1,0 +1,35 @@
+# 도구 확인용 예시 — 직접 만든 테스트 문장 (실제 찬양 아님)
+title: "예시 테스트"
+original_title: null
+original_language: "ko"
+divine_name_zh: null          # settings.yaml 기본값(神)
+second_person_zh: null        # settings.yaml 기본값(祢)
+credits:
+  authors: null
+  copyright: null
+  ccli_song_number: null
+slides:
+  - # 슬라이드 1 — 각 언어 한 줄 (기준 좌표 그대로)
+    en: "A new morning light is shining on me"
+    ko: "새 아침 빛이 나를 비추네"
+    zh: "新的晨光照耀着我"
+    repeat_of: null
+  - # 슬라이드 2 — 후렴, 각 언어 두 줄 (블록이 위로 이동·축소되는지 확인)
+    en: |-
+      We lift Your name on high
+      Forever we will sing Your praise
+    ko: |-
+      주의 이름 높이며
+      영원히 찬양하리
+    zh: |-
+      我们高举祢的名
+      永远赞美祢
+    repeat_of: null
+  - # 슬라이드 3 — 중국어만 두 줄
+    en: "Receive this simple song I bring to You"
+    ko: "작은 나의 노래도 받으소서"
+    zh: |-
+      求祢收纳
+      我献上的小小歌
+    repeat_of: null
+  - repeat_of: 2              # 슬라이드 4 — 후렴 반복

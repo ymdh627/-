@@ -1,0 +1,28 @@
+제목: 예시 테스트
+원곡 언어: 한글
+슬라이드 수: 4
+
+슬라이드 1
+영어: A new morning light is shining on me
+한글: 새 아침 빛이 나를 비추네
+중국어: 新的晨光照耀着我
+
+슬라이드 2
+영어: We lift Your name on high / Forever we will sing Your praise
+한글: 주의 이름 높이며 / 영원히 찬양하리
+중국어: 我们高举祢的名 / 永远赞美祢
+
+슬라이드 3
+영어: Receive this simple song I bring to You
+한글: 작은 나의 노래도 받으소서
+중국어: 求祢收纳 / 我献上的小小歌
+
+슬라이드 4 (후렴 반복)
+영어: We lift Your name on high / Forever we will sing Your praise
+한글: 주의 이름 높이며 / 영원히 찬양하리
+중국어: 我们高举祢的名 / 永远赞美祢
+
+디자인 적용 요약
+1) 배경: 전체 검정(#000000), 16:9
+2) 폰트·위치: 영어 25pt / 한글 35pt Bold / 중국어 25pt (Noto Sans KR·SC), 텍스트 블록을 화면 상단 30% 지점에 배치해 하단 절반을 비움
+3) 분할: 사용자가 나눈 단락 = 슬라이드 1장, 후렴은 반복 배치

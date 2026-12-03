@@ -1,0 +1,33 @@
+# 일반 설정 — 찬양 슬라이드 제작기
+
+# 중국어 신명 표기 기본값 (곡 YAML에 적으면 그 곡만 바뀜)
+divine_name_zh: "神"        # 神 | 上帝  — 한 곡 안에서는 하나로 통일
+second_person_zh: "祢"      # 祢 | 你    — 하나님을 부르는 2인칭
+
+# 화면에는 기본적으로 가사만 넣는다. 아래 항목은 필요할 때만 켠다.
+title_slide:
+  enabled: false            # 맨 앞에 제목 슬라이드 추가
+
+slide_number:
+  enabled: false            # 화면 왼쪽 위에 작은 번호 표시
+
+logo:
+  enabled: false
+  path: ""                  # 예: assets/logo.png — 왼쪽 위에 표시
+
+# 발표자 노트에 "슬라이드 n / 총 N", "(후렴 반복)"만 기록 (화면에는 안 보임)
+notes:
+  enabled: true
+
+# CCLI 표기 — 켜면 마지막 슬라이드 오른쪽 위에 회색 10pt로 표시
+# 곡별 작사·작곡, 저작권자, CCLI 곡번호는 곡 YAML의 credits에 적는다.
+ccli:
+  enabled: false
+  license_number: ""        # 교회 CCLI 라이선스 번호
+
+# 검수용 미리보기 PNG (LibreOffice 필요)
+preview:
+  enabled: true
+  width_px: 1600
+
+output_dir: "output"

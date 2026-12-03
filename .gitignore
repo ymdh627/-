@@ -14,3 +14,9 @@ _book
 *.epub
 *.mobi
 *.pdf
+
+# 찬양 슬라이드 제작기
+__pycache__/
+.pytest_cache/
+fonts/
+output/preview/

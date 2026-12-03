@@ -1,0 +1,80 @@
+# 레이아웃 설정 — 찬양 슬라이드 제작기
+# 단위: 인치(in), 글자 크기: pt. 16:9 화면 = 13.333in × 7.5in
+
+slide:
+  width_in: 13.333
+  height_in: 7.5
+  background: "000000"      # 전체 검정
+
+# ── 핵심 값 ───────────────────────────────────────────────
+# 텍스트 블록 중심의 위치(화면 위에서부터의 비율).
+# 아래 boxes의 기본 좌표가 0.30(약 2.25in)에 맞춰져 있다.
+# 값을 바꾸면 세 상자가 함께 평행 이동한다. 예) 0.25 → 0.375in 위로, 0.33 → 0.225in 아래로
+block_center_ratio: 0.30
+
+# 이 비율 아래로는 글자를 두지 않는다(싱어 가림 구역). 0.50 = 화면 하단 절반 금지
+no_text_below_ratio: 0.50
+
+# 글자가 넘쳐 블록이 위로 밀려 올라갈 때 넘지 않는 최상단 여백
+top_margin_in: 0.20
+
+line_spacing: 1.1           # 줄 간격(배수)
+# 한 줄(줄 간격 1.0)의 높이 = 글자 크기 × line_height_em.
+# PowerPoint는 글꼴과 상관없이 약 1.2배로 줄을 잡는다(기존 예배 PPT 실측도 1.2배).
+line_height_em: 1.2
+text_color: "FFFFFF"
+
+# ── 기준 상자 ─────────────────────────────────────────────
+# 텍스트가 상자 안에 들어가면 이 좌표 그대로 쓴다.
+# 두 줄이라 넘치면 상자가 정렬 방향으로 늘어난다(영어는 위로, 한글은 위아래로, 중국어는 아래로).
+# 그래도 금지 구역에 닿으면 블록 전체를 위로 올리고, 그래도 안 되면 글자를 min_size까지 줄인다.
+boxes:
+  en:
+    x: 0.67
+    y: 0.60
+    w: 12.0
+    h: 0.85
+    anchor: bottom          # 한글 쪽으로 붙도록 아래 정렬
+    font: "Noto Sans KR"
+    bold: false
+    size: 25
+    min_size: 22
+    lang: "en-US"
+    max_lines: 2
+    chars_per_line: 45      # 권장 글자 수(넘으면 경고만)
+  ko:
+    x: 0.67
+    y: 1.50
+    w: 12.0
+    h: 1.25
+    anchor: middle
+    font: "Noto Sans KR"
+    bold: true
+    size: 35
+    min_size: 30
+    lang: "ko-KR"
+    max_lines: 2
+    chars_per_line: 18
+  zh:
+    x: 0.67
+    y: 2.85
+    w: 12.0
+    h: 0.85
+    anchor: top             # 한글 쪽으로 붙도록 위 정렬
+    font: "Noto Sans SC"
+    bold: false
+    size: 25
+    min_size: 22
+    lang: "zh-CN"
+    max_lines: 2
+    chars_per_line: 16
+
+# 상단 부가 요소(설정에서 켰을 때만 사용). 모두 화면 맨 위에 둔다.
+extras:
+  band_top_in: 0.08         # 부가 요소가 놓이는 띠의 위쪽
+  band_height_in: 0.42      # 띠 높이 — 켜진 슬라이드에서는 가사가 이 띠 아래에서 시작
+  ccli_width_in: 6.0
+  ccli_font_size: 10
+  ccli_color: "A6A6A6"
+  slide_number_font_size: 12
+  slide_number_color: "808080"
