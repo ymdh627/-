@@ -1,0 +1,13 @@
+# 설교 정보 — 원고에서 자동으로 채우고, 없는 값은 물어본다
+title: "설교 제목"
+passage: "요한복음 3:16-21"
+date: "2026-12-06"
+service: "주일 2부 예배"
+preacher: "김대환 목사"
+translation_main: "개역개정"      # 큰 글씨 본문 (원고 인용문 또는 input/bible/*.txt 에서 가져온다)
+translation_sub: "NASB1995"       # 키워드 보조 표기
+show_original: true               # 원어 병기
+theme: "navy-classic"
+aspect: "16:9"
+first_verse_on_click: false       # 관련 구절 묶음의 첫 구절도 클릭으로 나타나게 하려면 true
+hide_credits: false               # 출처 슬라이드를 쇼에서 숨기려면 true

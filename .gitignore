@@ -1,16 +1,18 @@
-# Node rules:
-## Grunt intermediate storage (http://gruntjs.com/creating-plugins#storing-task-files)
-.grunt
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
 
-## Dependency directory
-## Commenting this out is preferred by some people, see
-## https://docs.npmjs.com/misc/faq#should-i-check-my-node_modules-folder-into-git
-node_modules
+# Downloaded fonts (fetch with: python3 tools/fetch_fonts.py)
+fonts/*
+!fonts/.gitkeep
 
-# Book build output
-_book
-
-# eBook build output
-*.epub
-*.mobi
-*.pdf
+# Build outputs
+output/*
+!output/.gitkeep
+assets/raw/*
+!assets/raw/.gitkeep
+assets/processed/*
+!assets/processed/.gitkeep
+.cache/
+assets/credits.json

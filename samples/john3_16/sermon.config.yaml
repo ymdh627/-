@@ -1,0 +1,14 @@
+# 1단계 샘플: 요한복음 3:16 (디자인 방향 확인용)
+title: "이처럼 사랑하사"
+passage: "요한복음 3:16-21"
+date: "2026-12-06"
+service: "주일 2부 예배"
+preacher: "김대환 목사"
+# 샘플에는 원고가 없어 개역개정 본문을 받을 곳이 없다. 퍼블릭 도메인인 개역한글로 대신 보여 준다.
+# 실제 설교에서는 "개역개정"으로 두고, 원고 인용문이나 input/bible/ 의 본문을 쓴다.
+translation_main: "개역한글"
+translation_sub: "NASB1995"
+show_original: true
+theme: "navy-classic"
+aspect: "16:9"
+first_verse_on_click: false   # 관련 구절 묶음의 첫 구절은 슬라이드와 함께 나타남

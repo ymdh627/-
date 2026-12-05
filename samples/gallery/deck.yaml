@@ -1,0 +1,96 @@
+# 레이아웃 갤러리: 14종 레이아웃을 한 번씩 써 본다 (검수용). 내용은 요한복음 3장.
+config: ../john3_16/sermon.config.yaml
+verses: ../john3_16/verses.json
+
+slides:
+  - layout: cover
+    image: [{met: 382505, focus: [0.5, 0.62], brightness: 0.62, duotone: 0.75, saturation: 0.1}]
+    notes: T1 표지
+  - layout: scripture
+    ref: "요한복음 3:16-17"
+    notes: T2 본문
+  - layout: section
+    number: 1
+    title: "하나님은 사랑을 주심으로 보이셨다"
+    ref: "요한복음 3:16"
+    notes: T5 대지 구분
+  - layout: number
+    number: 9
+    unit: "번"
+    label: "신약에서 μονογενής(독생자, 외아들)가 쓰인 횟수"
+    source: "SBLGNT (MorphGNT) 원형 집계"
+    notes: T7 거대한 숫자
+  - layout: chart
+    title: "μονογενής는 어디에 나오는가"
+    kind: bar
+    categories: ["누가복음", "요한복음", "히브리서", "요한일서"]
+    series: {name: "횟수", values: [3, 4, 1, 1]}
+    highlight: ["요한복음"]
+    source: "SBLGNT (MorphGNT) 원형 집계"
+    notes: T8 차트
+  - layout: contrast
+    title: "요한복음 3:19-21"
+    a: {title: "어둠", lines: ["행위가 드러날까 함", "빛으로 오지 않음"]}
+    b: {title: "빛", lines: ["진리를 좇음", "빛으로 나아옴"]}
+    emphasis: b
+    notes: T11 대조
+  - layout: table
+    title: "같은 구절, 세 언어"
+    rows:
+      - ["", "개역한글", "NASB1995", "헬라어"]
+      - ["세상", "세상", "the world", "κόσμος"]
+      - ["독생자", "독생자", "only begotten Son", "μονογενής"]
+      - ["영생", "영생", "eternal life", "ζωὴ αἰώνιος"]
+    highlight: [[2, 3]]
+    notes: T8 표
+  - layout: timeline
+    title: "요한복음이 기록되기까지"
+    ad: true
+    events:
+      - {year: 26, label: "빌라도 총독 부임", bible: false}
+      - {year: 28, year_label: "AD 27–30경", label: "예수님의 공생애"}
+      - {year: 70, label: "예루살렘 성전 파괴", bible: false}
+      - {year: 92, year_label: "AD 90–100경", label: "요한복음 기록 (전통적 추정)"}
+    source: "연대는 학계의 일반적 추정"
+    notes: T9 타임라인
+  - layout: map
+    title: "니고데모가 예수님을 찾아온 곳"
+    subtitle: "예루살렘, 유월절 무렵 (요 2:23)"
+    bbox: [34.2, 31.2, 36.0, 33.3]
+    places:
+      - {name: "Jerusalem", label: "예루살렘", main: true}
+      - {name: "Cana", label: "가나"}
+      - {name: "Capernaum", label: "가버나움"}
+      - {name: "Sychar", label: "수가"}
+    notes: T10 지도
+  - layout: photo
+    text: "밤에 찾아온 사람에게, 예수님은 가장 밝은 말씀을 하셨다"
+    image: [{met: 382505, focus: [0.5, 0.6], brightness: 0.62, duotone: 0.75, saturation: 0.1}]
+    notes: T6 사진 + 한 문장
+  - layout: big_idea
+    text: "하나님은 사랑을 말하지 않고 주셨다"
+    notes: T12 빅 아이디어
+  - layout: question
+    questions: ["나는 무엇을 사랑하고 있는가", "그 사랑은 무엇을 내어 주는가"]
+    notes: T13 질문
+  - layout: keyword
+    word: "세상"
+    english: "the world"
+    lang: greek
+    lemma: "κόσμος"
+    form: "κόσμον"
+    meaning: "하나님을 거스르는 세상까지"
+    ref: "요 3:16"
+    verify_ref: "요한복음 3:16"
+    notes: T4 키워드
+  - layout: related
+    refs: ["로마서 5:8", "요한일서 4:9"]
+    notes: T3 관련 구절
+  - layout: prayer
+    items: ["독생자를 주신 사랑을 날마다 기억하게 하소서", "어둠보다 빛을 사랑하게 하소서", "받은 영생을 오늘의 삶으로 살게 하소서"]
+    notes: T14 기도제목
+  - layout: credits
+    bible_notices:
+      - "성경 본문: 개역한글 (대한성서공회, 저작권 보호기간 만료)"
+      - "NASB1995: Scripture quotations taken from the (NASB®) New American Standard Bible®, Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. Used by permission. All rights reserved. lockman.org"
+    notes: 출처
