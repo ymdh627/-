@@ -157,3 +157,19 @@ def credits(ctx: Ctx, spec: dict) -> None:
     paras = [Para([(ln, ctx.st("caption", size=16))], after_pt=10, line_pt=21) for ln in lines]
     add_textbox(slide, pt2emu(ML), pt2emu(MT + 70), pt2emu(W - ML - MR), pt2emu(H - MT - 70 - MB), paras,
                 name="credits-list")
+
+
+def quote(ctx: Ctx, spec: dict) -> None:
+    """인용·한 문장 (사진 없는 T6 변형): 본문 세리프, 금색 선, 출처."""
+    slide, rec = ctx.new_slide("Q", f"인용: {spec['text'][:30]}", spec.get("notes", ""))
+    w = W * 0.70
+    styles = {"body": ctx.st("scripture", size=40)}
+    sh, fit = place_text(slide, ML + 10, 0, w, 320, spec["text"], styles, [44, 40, 38, 36, 34], 1.55, max_lines=5,
+                         name="quote")
+    fit_or_warn(rec, fit, 320, "인용문")
+    extra = 40 if spec.get("source") else 0
+    top = (H - fit.height_pt - extra) / 2
+    sh.top, sh.height = pt2emu(top), pt2emu(fit.height_pt + 4)
+    gold_rule(slide, ctx, ML + 12, top - 30, 40)
+    if spec.get("source"):
+        caption(slide, ctx, ML + 12, top + fit.height_pt + 18, w, spec["source"], size=18, name="source")

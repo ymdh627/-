@@ -10,7 +10,7 @@ from .layouts.base import SlideRecord
 
 # 24pt 미만을 허용하는 상자 이름 (장절·출처·크레딧·진행 표시·메타)
 SMALL_OK = ("caption", "ref", "progress", "credit", "source", "meta", "passage", "credits-list", "subtitle",
-            "section-label", "event-")
+            "section-label")
 EMU_PER_PT = 12700
 REF_RE = re.compile(r"^[1-3]?[가-힣A-Za-z ]+\s?\d+:\d+([-–,\s\d:]*)$")
 

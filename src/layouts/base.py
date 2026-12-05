@@ -12,6 +12,9 @@ from ..textfit import Fit, Token, fit_tokens, text_width_pt, tokenize
 from ..theme import Theme
 
 W, H = 960.0, 540.0          # 슬라이드 크기 (pt)
+# 줄바꿈 계산 여유: 프로그램마다(PowerPoint·Keynote·LibreOffice) 글자 폭이 조금씩 달라
+# 계산보다 일찍 줄이 넘어가지 않도록 폭의 95%만 쓴다.
+SAFE = 0.95
 ML = 84.0                    # 왼쪽 여백
 MR = 84.0
 MT = 62.0
@@ -135,7 +138,7 @@ def place_text(slide, x, y, w, h, text: str | list[Token], styles: dict[str, Sty
     """글자를 재서 상자에 맞추고 텍스트 상자를 만든다. (shape, Fit) 반환."""
     tokens = tokenize(text, base) if isinstance(text, str) else text
     measure_at = measure_for(styles, base)
-    fit = fit_tokens(tokens, w * 0.985, h, sizes, measure_at, line_ratio, max_lines, balanced)
+    fit = fit_tokens(tokens, w * SAFE, h, sizes, measure_at, line_ratio, max_lines, balanced)
     k = fit.size / styles[base].size
     runs = tokens_to_runs(fit.lines, styles, k)
     shape = add_textbox(slide, pt2emu(x), pt2emu(y), pt2emu(w), pt2emu(h),

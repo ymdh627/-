@@ -8,7 +8,7 @@ from ..bible import BOOK_NAME, Ref, parse_ref
 from ..pptx_utils import pt2emu, style_run
 from ..textfit import Token, fit_tokens, tokenize, wrap_balanced
 from ..verses import Page, Passage, Piece, group_related, split_passage
-from .base import (H, MB, ML, MR, MT, W, Ctx, blend, caption, fit_or_warn, gold_rule, measure_for, place_text,
+from .base import (H, MB, ML, MR, MT, SAFE, W, Ctx, blend, caption, fit_or_warn, gold_rule, measure_for, place_text,
                    progress, ref_label)
 
 # T2 본문 상자
@@ -60,7 +60,7 @@ def scripture(ctx: Ctx, spec: dict) -> None:
     measure = measure_for(styles)(T2_MIN_FIT)
 
     def fits(pieces) -> bool:
-        lines = wrap_balanced(_verse_tokens(pieces), T2_W * 0.985, measure)
+        lines = wrap_balanced(_verse_tokens(pieces), T2_W * SAFE, measure)
         return len(lines) <= T2_MAX_LINES
 
     if highlights:
@@ -121,7 +121,7 @@ def _t3_height(ctx: Ctx, grp: list[Passage]) -> float:
     styles = {"body": ctx.st("scripture", size=size)}
     total = 0.0
     for p in grp:
-        fit = fit_tokens(tokenize(p.text), T3_W * 0.985, 9999, [size], measure_for(styles), T3_LINE)
+        fit = fit_tokens(tokenize(p.text), T3_W * SAFE, 9999, [size], measure_for(styles), T3_LINE)
         total += fit.height_pt + REF_H
     return total + T3_GAP * (len(grp) - 1)
 

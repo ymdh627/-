@@ -16,3 +16,13 @@ assets/processed/*
 !assets/processed/.gitkeep
 .cache/
 assets/credits.json
+
+# 설교 원고와 분석 결과는 개인 자료라 올리지 않는다 (공개 저장소)
+input/*
+!input/.gitkeep
+!input/bible/
+input/bible/*
+!input/bible/README.txt
+analysis/*
+!analysis/sermon_map.template.md
+assets/user/

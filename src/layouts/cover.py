@@ -50,6 +50,9 @@ def resolve_image(ctx: Ctx, img: dict | str | None, used_on: str) -> tuple[Path 
             return None, rec
     else:
         path = ctx.root / img["file"]
+        if not path.exists():
+            ctx.records[-1].warnings.append(f"사진 자리: {img['file']} 파일을 넣으면 들어갑니다")
+            return None, None
         rec = img.get("credit") or {"file": img["file"], "source": "사용자 제공", "author": "", "license": "",
                                     "title": ""}
     rec = dict(rec)

@@ -200,27 +200,27 @@ def timeline(ctx: Ctx, spec: dict) -> None:
     if isinstance(fmt, str):
         tpl = fmt
         fmt = lambda y: tpl.format(abs=abs(y), y=y)
+    gap = (x1 - x0) / max(len(evs), 1)
+    lw = max(170.0, min(250.0, gap * 1.6))      # 위·아래 번갈아 놓으니 이웃과 겹치지 않는 폭
+    bh = 112
     for i, e in enumerate(evs):
         x = x0 + (e["year"] - y0) / (y1 - y0) * (x1 - x0)
         bible = e.get("bible", True)
         color = ctx.p.gold if bible else ctx.p.blue
         d = 13 if bible else 10
-        dot = add_rect(slide, pt2emu(x - d / 2), pt2emu(axis_y - d / 2), pt2emu(d), pt2emu(d), color,
-                       shape=MSO_SHAPE.OVAL, name=f"dot-{i + 1}")
+        add_rect(slide, pt2emu(x - d / 2), pt2emu(axis_y - d / 2), pt2emu(d), pt2emu(d), color,
+                 shape=MSO_SHAPE.OVAL, name=f"dot-{i + 1}")
         up = (i % 2 == 0)
-        ly = axis_y - 92 if up else axis_y + 26
-        lw = 190
-        add_line(slide, pt2emu(x), pt2emu(axis_y + (-d if up else d)), pt2emu(x), pt2emu(axis_y + (-26 if up else 22)),
+        ly = axis_y - 26 - bh if up else axis_y + 26
+        add_line(slide, pt2emu(x), pt2emu(axis_y + (-d if up else d)), pt2emu(x), pt2emu(axis_y + (-22 if up else 22)),
                  "#3A4A60", 0.75)
-        lst = ctx.st("body", size=24 if bible else 24, color=ctx.p.text if bible else ctx.p.sub)
-        yst = ctx.st("caption", size=18, color=ctx.p.gold if bible else ctx.p.sub)
-        paras = [Para([(e.get("year_label") or fmt(e["year"]), yst)]), Para([(e["label"], lst)], line_pt=30)]
-        if not up:
-            paras = paras
-        add_textbox(slide, pt2emu(x - lw / 2), pt2emu(ly), pt2emu(lw), pt2emu(70), paras, anchor="b" if up else "t",
+        lst = ctx.st("body", size=28, color=ctx.p.text if bible else ctx.p.text)
+        yst = ctx.st("caption", size=24, color=ctx.p.gold if bible else ctx.p.sub)
+        paras = [Para([(e.get("year_label") or fmt(e["year"]), yst)], line_pt=30),
+                 Para([(e["label"], lst)], line_pt=34)]
+        bx = min(max(x - lw / 2, ML - 40), W - MR + 40 - lw)   # 화면 밖으로 나가지 않게
+        add_textbox(slide, pt2emu(bx), pt2emu(ly), pt2emu(lw), pt2emu(bh), paras, anchor="b" if up else "t",
                     name=f"event-{i + 1}")
-        for pa in paras:
-            pass
     # 가운데 정렬
     for shp in slide.shapes:
         if shp.name.startswith("event-"):
@@ -241,8 +241,10 @@ def map_slide(ctx: Ctx, spec: dict) -> None:
         from ..visuals import render_map
         out = ctx.root / "assets" / "processed" / f"map_{rec.no}.png"
         render_map(spec, out, ctx.theme, size=(int(W * 0.62 * 2), int(H * 2)))
+        used_ob = any(pl.get("lat") is None for pl in spec["places"])
+        src_txt = "Natural Earth (퍼블릭 도메인)" + (" · OpenBible.info 지명 좌표 (CC BY 4.0)" if used_ob else "")
         img = {"file": str(out.relative_to(ctx.root)),
-               "credit": {"file": str(out), "source": "Natural Earth (퍼블릭 도메인) · OpenBible.info 지명 좌표 (CC BY 4.0)",
+               "credit": {"file": str(out), "source": src_txt,
                           "author": "직접 제작", "license": "", "title": "지도"}}
     src, credit = resolve_image(ctx, img, f"슬라이드 {rec.no}")
     mx = W * 0.38
@@ -287,3 +289,39 @@ def contrast(ctx: Ctx, spec: dict) -> None:
             paras.append(Para([(line, bst)], line_pt=40))
         h = 60 + 16 + 40 * len(d.get("lines", []))
         add_textbox(slide, pt2emu(x), pt2emu(cy - h / 2), pt2emu(col_w), pt2emu(h + 8), paras, name=f"side-{side}")
+
+
+# ─── 층 도식 (구조·계층) ──────────────────────────────────────────────────────
+
+def layers(ctx: Ctx, spec: dict) -> None:
+    """아래(기초)에서 위로 쌓이는 층. items는 아래부터. 클릭마다 한 층씩 올라간다(기초는 처음부터 보임)."""
+    from .. import animation as anim
+    items = spec["items"]
+    slide, rec = ctx.new_slide("T11L", f"층 도식: {' → '.join(items)}", spec.get("notes", ""))
+    _title(ctx, slide, spec.get("title", ""), size=40)
+    n = len(items)
+    row_h, gap = 58.0, 12.0
+    total = n * row_h + (n - 1) * gap
+    bottom = H - MB - 40
+    cx = W / 2 + 40
+    w0, dw = 640.0, 70.0
+    shapes = []
+    for i, label in enumerate(items):
+        w = w0 - dw * i
+        y = bottom - (i + 1) * row_h - i * gap
+        base = i == 0
+        rect = add_rect(slide, pt2emu(cx - w / 2), pt2emu(y), pt2emu(w), pt2emu(row_h), "#1A2B44",
+                        line_color=ctx.p.gold if base else "#34496A", line_pt=0.75, name=f"layer-{i + 1}")
+        soft_shadow(rect, blur_pt=24, dist_pt=6, alpha=0.18)
+        tf = rect.text_frame
+        tf.margin_left = tf.margin_right = 0
+        p = tf.paragraphs[0]
+        p.alignment = 2
+        r = p.add_run()
+        r.text = label
+        style_run(r, ctx.st("body", size=28, color=ctx.p.text))
+        shapes.append(rect)
+    if spec.get("base_label"):
+        caption(slide, ctx, cx - w0 / 2, bottom + 10, w0, spec["base_label"], align="ctr", size=18, name="caption")
+    if not ctx.static and n > 1:
+        ctx.apply_steps(slide, [anim.Step(appear=[s.shape_id]) for s in shapes[1:]])

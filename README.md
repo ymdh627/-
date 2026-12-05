@@ -48,7 +48,8 @@ slides:
       - commons: "File:…jpg"          # Wikimedia Commons
       - met: 382505                   # 메트로폴리탄 미술관 Open Access
       - file: assets/user/사진.jpg     # 사용자 사진 (최우선으로 두기)
-    notes: "발표자 노트 = 해당 원고 문단"
+    paras: [1]             # 발표자 노트 = analysis/manuscript.txt의 [1]번 문단 (여러 개 가능)
+    notes: "덧붙일 메모"     # paras 뒤에 "— 메모"로 붙음 (paras 없이 쓰면 노트 전체)
   - layout: scripture      # T2 — 절 경계에서 자동 분할, 1 / 3 진행 표시
     ref: "요한복음 3:16-21"
   - layout: scripture      # T2 변형 — 키워드 시퀀스 앞, 구절 속 낱말을 금색으로
@@ -73,9 +74,12 @@ slides:
   - layout: timeline       # T9  {title, events: [{year, label, bible, year_label}], ad: true}
   - layout: map            # T10 {title, subtitle, bbox, places: [{name(OpenBible 영어 이름), label, main}], route}
   - layout: contrast       # T11 {title, a: {title, lines}, b: {…}, emphasis: a|b}
+  - layout: map            #     장소 좌표를 직접 줄 때: places: [{label, lat, lon, main}]
   - layout: big_idea       # T12 {text}
   - layout: question       # T13 {text} 또는 {questions: [...]}
   - layout: prayer         # T14 {items, verbatim: true(첨부 문구 그대로)}
+  - layout: quote          # 인용 {text, source} — 원고 속 핵심 문장, 칼뱅 같은 인용
+  - layout: layers         # 층 도식 {title, items(아래→위), base_label} — 클릭마다 한 층씩 쌓임
   - layout: credits        # 출처 {bible_notices, hidden}
 ```
 

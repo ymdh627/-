@@ -47,6 +47,17 @@ def safe_name(s: str) -> str:
     return re.sub(r'[\\/:*?"<>|\s]+', "_", s).strip("_")
 
 
+def _manuscript_paras(deck_dir: Path, deck: dict) -> dict[int, str]:
+    """analysis/manuscript.txt ([번호] 문단) → {번호: 문단}"""
+    p = (deck_dir / deck["manuscript"]) if deck.get("manuscript") else ROOT / "analysis" / "manuscript.txt"
+    if not p.exists():
+        return {}
+    out = {}
+    for m in re.finditer(r"^\[(\d+)\] (.*)$", p.read_text(encoding="utf-8"), flags=re.M):
+        out[int(m.group(1))] = m.group(2).strip()
+    return out
+
+
 def build_one(deck: dict, cfg: dict, deck_dir: Path, out: Path, static: bool) -> tuple[Path, Ctx]:
     theme = get_theme(cfg.get("theme", "navy-classic"))
     prs = Presentation()
@@ -62,7 +73,13 @@ def build_one(deck: dict, cfg: dict, deck_dir: Path, out: Path, static: bool) ->
     store = VerseStore(verses_path, ROOT / "input" / "bible")
     ctx = Ctx(prs=prs, theme=theme, cfg=cfg, root=ROOT, bg_path=bg, store=store, static=static)
 
+    paras = _manuscript_paras(deck_dir, deck)
     for i, spec in enumerate(deck["slides"], 1):
+        if spec.get("paras") and paras:
+            # 발표자 노트 = 해당 원고 문단 (+ 덧붙인 메모)
+            nums = spec["paras"] if isinstance(spec["paras"], list) else [spec["paras"]]
+            body = "\n\n".join(f"[{n}] {paras.get(int(n), '')}" for n in nums)
+            spec = dict(spec, notes=body + (("\n\n— " + spec["notes"]) if spec.get("notes") else ""))
         layout = spec.get("layout")
         fn = LAYOUTS.get(layout)
         if not fn:
